@@ -23,8 +23,23 @@ jobs:
         with:
           gradle-version: '8.13'
 
-      - name: Set up Android SDK
+      - name: Set up Android SDK tools
         uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: 'false'
+
+      - name: Accept Android SDK licences
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          result = subprocess.run(
+              ["sdkmanager", "--licenses"],
+              input="y\n" * 100,
+              text=True
+          )
+          if result.returncode != 0:
+              raise SystemExit(result.returncode)
+          PY
 
       - name: Build APK
         run: gradle assembleDebug
