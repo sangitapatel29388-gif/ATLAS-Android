@@ -137,8 +137,43 @@ public class MainActivity extends Activity {
                 status.setText("PROCESSING...");
             }
             public void onError(int e) {
-                status.setText("READY");
-                speak("I did not catch that. Please try again.");
+                String message;
+
+                switch (e) {
+                    case SpeechRecognizer.ERROR_AUDIO:
+                        message = "Microphone audio error";
+                        break;
+                    case SpeechRecognizer.ERROR_CLIENT:
+                        message = "Recognition service client error";
+                        break;
+                    case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS:
+                        message = "Microphone permission missing";
+                        break;
+                    case SpeechRecognizer.ERROR_NETWORK:
+                        message = "Network error. Check internet connection";
+                        break;
+                    case SpeechRecognizer.ERROR_NETWORK_TIMEOUT:
+                        message = "Network timed out";
+                        break;
+                    case SpeechRecognizer.ERROR_NO_MATCH:
+                        message = "No speech recognised. Please speak clearly";
+                        break;
+                    case SpeechRecognizer.ERROR_RECOGNIZER_BUSY:
+                        message = "Recognition service busy. Try again";
+                        break;
+                    case SpeechRecognizer.ERROR_SERVER:
+                        message = "Speech recognition server error";
+                        break;
+                    case SpeechRecognizer.ERROR_SPEECH_TIMEOUT:
+                        message = "No speech detected. Try speaking sooner";
+                        break;
+                    default:
+                        message = "Speech recognition error " + e;
+                        break;
+                }
+
+                status.setText("VOICE ERROR: " + e);
+                transcript.setText(message);
             }
             public void onResults(Bundle b) {
                 ArrayList<String> results =
@@ -156,7 +191,10 @@ public class MainActivity extends Activity {
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
                 RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-GB");
-        intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "en-GB");
+        intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
+        intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+        intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, false);
         recognizer.startListening(intent);
     }
 
